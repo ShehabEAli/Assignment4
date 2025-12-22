@@ -25,6 +25,19 @@ app.get('/user', async (req, res, next) => {
     res.send(users);
 })
 
+
+app.get('/user/filter', async (req, res, next) => {
+    users = await readUsersFile();
+    const account = users.filter(user => user.age >= req.query.minAge)
+    return res.status(200).json({ account })
+})
+
+app.get("/user/getByName", async (req, res, next) => {
+    users = await readUsersFile();
+    const account = users.filter(user => user.name == req.query.getByName)
+    return res.status(200).json({ message: "Done", account })
+})
+
 app.get("/user/:id", async (req, res, next) => {
     users = await readUsersFile();
     const account = users.find(user => {
@@ -32,34 +45,22 @@ app.get("/user/:id", async (req, res, next) => {
     })
     if(account)
     {
-        return res.status(200).json({ account })
+        return res.status(200).json({message:"Done", account })
     }
     else{
-        return res.status(404).json("User Id Not exist")
+        return res.status(404).json({message:"User Id Not exist"})
     }
-})
-
-app.get('/user/filter', async (req, res, next) => {
-    users = await readUsersFile();
-    const account = users.filter(user => user.age >= req.query.key)
-    return res.status(200).json({ account })
-})
-
-app.get("/user/getByName", async (req, res, next) => {
-    users = await readUsersFile();
-    const account = users.filter(user => user.name == req.query.key)
-    return res.status(200).json({ message: "Done", account })
 })
 
 app.delete("/user{/:id}", async (req, res, next) => {
     users = await readUsersFile();
     const newUsers = users.filter(user => user.id != req.params.id)
     if (newUsers.length === users.length) {
-        res.send("User ID not found");
+        res.send({message:"User ID not found"});
     }
     else {
         fs.writeFile(filePath, JSON.stringify(newUsers, null, 2));
-        res.send("User Deleted Successfully");
+        res.send({message:"User Deleted Successfully"});
     }
 })
 
@@ -76,10 +77,10 @@ app.patch("/user/:id", async (req, res, next) => {
         }
     })
     if (checkIdExist) {
-        res.send("User Data Updated Successfully");
+        res.send({message: "User Data Updated Successfully"});
     }
     else {
-        res.send("User ID not found");
+        res.send({message:"User ID not found"});
 
     }
 })
@@ -91,7 +92,7 @@ app.post('/user', async (req, res, next) => {
         return user.email === email;
     })
     if (checkUserExist) {
-        res.send("User already Exist");
+        res.send({message:"User already Exist"});
     }
     else {
         users.push({ id: randomUUID(), name, age, email, password });
